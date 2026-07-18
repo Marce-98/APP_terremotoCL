@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sismos Chile</string>
+    <string name="fuente_datos">Centro Sismológico Nacional · U. de Chile</string>
+    <string name="detalle_titulo">Detalle del sismo</string>
+
+    <!-- Filtros por magnitud -->
+    <string name="filtro_todos">Todos</string>
+    <string name="filtro_4">M ≥ 4.0</string>
+    <string name="filtro_5">M ≥ 5.0</string>
+    <string name="filtro_6">M ≥ 6.0</string>
+
+    <!-- Datos del sismo -->
+    <string name="profundidad_km">Profundidad: %1$.0f km</string>
+    <string name="coordenadas">Lat %1$.3f · Lon %2$.3f</string>
+    <string name="unidad_medida">Magnitud %1$s</string>
+
+    <!-- Categorías de magnitud -->
+    <string name="categoria_leve">Leve</string>
+    <string name="categoria_moderado">Moderado</string>
+    <string name="categoria_fuerte">Fuerte</string>
+    <string name="categoria_severo">Muy fuerte</string>
+
+    <!-- Estados de la pantalla -->
+    <string name="error_titulo">No se pudieron cargar los sismos</string>
+    <string name="error_red">Sin conexión a internet. Revisa tu red e intenta nuevamente.</string>
+    <string name="error_generico">Ocurrió un problema al obtener los datos. Intenta nuevamente.</string>
+    <string name="reintentar">Reintentar</string>
+    <string name="sin_resultados">No hay sismos que superen este filtro.</string>
+
+    <!-- Detalle -->
+    <string name="btn_informe">Ver informe oficial (sismologia.cl)</string>
+    <string name="cd_mapa">Mapa oficial con la ubicación del sismo</string>
+</resources>

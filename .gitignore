@@ -1,0 +1,24 @@
+# Gradle
+.gradle/
+build/
+
+# Configuración local (ruta del SDK, no se versiona)
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+captures/
+.navigation/
+
+# Archivos de firma (nunca subir keystores al repo)
+*.jks
+*.keystore
+
+# Logs y sistema operativo
+*.log
+.DS_Store
+Thumbs.db
+
+# Kotlin
+.kotlin/
