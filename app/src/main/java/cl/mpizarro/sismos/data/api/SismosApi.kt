@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit
 /** Definición de los endpoints que consume la app. */
 interface SismosApi {
 
-    /** Últimos sismos registrados en Chile (CSN, Universidad de Chile). */
+    /** Últimos sismos registrados */
     @GET("sismo/recent")
     suspend fun getSismosRecientes(): SismosResponse
 }

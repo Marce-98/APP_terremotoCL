@@ -11,9 +11,10 @@ local.properties
 captures/
 .navigation/
 
-# Archivos de firma (nunca subir keystores al repo)
+# Archivos de firma (nunca subir keystores ni sus claves al repo)
 *.jks
 *.keystore
+keystore.properties
 
 # Logs y sistema operativo
 *.log

@@ -6,10 +6,7 @@ import cl.mpizarro.sismos.data.model.Sismo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/**
- * Capa intermedia entre la API y el ViewModel.
- * Si mañana se agrega caché local (Room), solo cambia esta clase.
- */
+/** Capa intermedia entre la API y el ViewModel.*/
 class SismosRepository(
     private val api: SismosApi = RetrofitClient.api
 ) {

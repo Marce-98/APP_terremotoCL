@@ -5,12 +5,13 @@ plugins {
 
 android {
     namespace = "cl.mpizarro.sismos"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "cl.mpizarro.sismos"
         minSdk = 26
-        targetSdk = 34
+        // Google Play exige apuntar a un API reciente para publicar apps nuevas.
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
     }

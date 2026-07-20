@@ -24,10 +24,8 @@ class SismosViewModel(
     private val _uiState = MutableStateFlow<SismosUiState>(SismosUiState.Cargando)
     val uiState: StateFlow<SismosUiState> = _uiState.asStateFlow()
 
-    /** Lista completa sin filtrar, cacheada en memoria. */
     private var todos: List<Sismo> = emptyList()
 
-    /** Magnitud mínima seleccionada en los chips (0.0 = todos). */
     private var magnitudMinima = 0.0
 
     init {
