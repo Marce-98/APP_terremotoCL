@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sismos Chile · Demo web — Marcelo Pizarro</title>
+<meta name="description" content="Demo web de la app Android 'Sismos Chile': últimos sismos en Chile en tiempo real, con datos del Centro Sismológico Nacional.">
+<meta name="theme-color" content="#0b0f1a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0f1a;
+  --bg-alt: #10162a;
+  --card: #131a2e;
+  --border: #232c47;
+  --text: #e7ebf5;
+  --text-muted: #93a0c2;
+  --accent: #4fd1c5;
+  --accent-2: #a78bfa;
+  --leve: #22c55e;
+  --moderado: #eab308;
+  --fuerte: #f97316;
+  --severo: #ef4444;
+  --font-head: 'Space Grotesk', 'Inter', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(79,209,197,0.10), transparent 40%),
+    radial-gradient(circle at 85% 30%, rgba(167,139,250,0.10), transparent 45%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 20px 60px;
+  position: relative;
+  z-index: 1;
+}
+
+a { color: inherit; text-decoration: none; }
+h1, h2, h3 { font-family: var(--font-head); letter-spacing: -0.01em; }
+
+/* Header */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0;
+}
+.back {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  transition: color .2s;
+}
+.back:hover { color: var(--accent); }
+.badge-app {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.hero { padding: 28px 0 8px; }
+.hero h1 {
+  font-size: clamp(1.7rem, 5vw, 2.4rem);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hero h1 .pulse {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 2s infinite;
+  flex-shrink: 0;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(79,209,197,.5); }
+  70% { box-shadow: 0 0 0 12px rgba(79,209,197,0); }
+  100% { box-shadow: 0 0 0 0 rgba(79,209,197,0); }
+}
+.hero p {
+  color: var(--text-muted);
+  margin-top: 10px;
+  font-size: 0.95rem;
+  max-width: 58ch;
+}
+.hero p strong { color: var(--text); font-weight: 600; }
+
+/* Stats */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 22px 0 6px;
+}
+.stat {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.stat .valor {
+  font-family: var(--font-head);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.stat .etiqueta {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Toolbar: filtros + refrescar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0 14px;
+  flex-wrap: wrap;
+}
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all .2s;
+  font-family: var(--font-body);
+}
+.chip:hover { color: var(--text); }
+.chip.activo {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+.btn-refrescar {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all .2s;
+  font-family: var(--font-body);
+}
+.btn-refrescar:hover { color: var(--accent); border-color: var(--accent); }
+.actualizado {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+/* Lista de sismos */
+.lista { display: flex; flex-direction: column; gap: 10px; }
+
+.sismo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  cursor: pointer;
+  transition: transform .15s, border-color .2s;
+  text-align: left;
+  width: 100%;
+  font-family: var(--font-body);
+  color: var(--text);
+}
+.sismo:hover { transform: translateY(-2px); border-color: var(--accent); }
+
+.mag {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #0b0f1a;
+  flex-shrink: 0;
+}
+.mag--leve { background: var(--leve); }
+.mag--moderado { background: var(--moderado); }
+.mag--fuerte { background: var(--fuerte); }
+.mag--severo { background: var(--severo); }
+
+.sismo-info { min-width: 0; }
+.sismo-info .ref {
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+.sismo-info .meta {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin-top: 3px;
+}
+
+/* Estados */
+.estado {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+.estado h3 { color: var(--text); margin-bottom: 8px; }
+.estado .btn-reintentar {
+  margin-top: 16px;
+  background: var(--accent);
+  color: var(--bg);
+  border: none;
+  font-weight: 700;
+  padding: 10px 24px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: var(--font-body);
+}
+
+.skeleton {
+  height: 82px;
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, var(--card) 25%, var(--bg-alt) 50%, var(--card) 75%);
+  background-size: 200% 100%;
+  animation: brillo 1.4s infinite;
+  border: 1px solid var(--border);
+}
+@keyframes brillo { to { background-position: -200% 0; } }
+
+/* Modal de detalle */
+.modal-fondo {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 6, 12, 0.8);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 100;
+  padding: 0;
+}
+.modal-fondo.abierto { display: flex; }
+
+.modal {
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 24px 22px 32px;
+  animation: subir .25s ease-out;
+}
+@keyframes subir { from { transform: translateY(40px); opacity: 0; } }
+
+@media (min-width: 600px) {
+  .modal-fondo { align-items: center; padding: 24px; }
+  .modal { border-radius: 20px; }
+}
+
+.modal-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.modal-cabecera .mag { width: 68px; height: 68px; font-size: 1.4rem; }
+.modal-cabecera .categoria {
+  font-family: var(--font-head);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.modal-cabecera .unidad { color: var(--text-muted); font-size: 0.85rem; }
+.modal-cerrar {
+  margin-left: auto;
+  align-self: flex-start;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+}
+.modal-cerrar:hover { color: var(--text); }
+
+.modal .ref-grande {
+  font-family: var(--font-head);
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 18px 0 12px;
+}
+
+.datos {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+.datos div span { color: var(--text-muted); }
+
+.mapa {
+  margin-top: 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  background: var(--card);
+}
+.mapa img { width: 100%; display: block; }
+
+.btn-informe {
+  display: block;
+  text-align: center;
+  margin-top: 16px;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+  padding: 12px;
+  border-radius: 12px;
+  transition: opacity .2s;
+}
+.btn-informe:hover { opacity: 0.85; }
+
+/* Footer */
+.pie {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+.pie a { color: var(--accent); }
+
+@media (max-width: 480px) {
+  .stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { padding: 10px; }
+  .stat .valor { font-size: 1.1rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header class="top">
+    <a class="back" href="https://marcelopizarro.neocities.org/#proyectos">← Volver al portafolio</a>
+    <a class="badge-app" href="https://github.com/Marce-98/APP_terremotoCL" target="_blank" rel="noopener">App Android · Ver código ↗</a>
+  </header>
+
+  <section class="hero">
+    <h1><span class="pulse" aria-hidden="true"></span> Sismos Chile</h1>
+    <p>
+      Versión web de mi aplicación <strong>Android (Kotlin)</strong> de monitoreo sísmico.
+      Consume en tiempo real la API REST con datos del
+      <strong>Centro Sismológico Nacional de la Universidad de Chile</strong>.
+      Si estás desde un iPhone o no puedes instalar el APK, esta demo muestra
+      exactamente lo que hace la app.
+    </p>
+  </section>
+
+  <section class="stats" id="stats" hidden>
+    <div class="stat">
+      <div class="valor" id="statTotal">—</div>
+      <div class="etiqueta">Sismos listados</div>
+    </div>
+    <div class="stat">
+      <div class="valor" id="statMayor">—</div>
+      <div class="etiqueta">Mayor magnitud</div>
+    </div>
+    <div class="stat">
+      <div class="valor" id="statReciente">—</div>
+      <div class="etiqueta">Más reciente</div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="chips" id="chips" role="group" aria-label="Filtrar por magnitud">
+      <button class="chip activo" data-min="0">Todos</button>
+      <button class="chip" data-min="4">M ≥ 4.0</button>
+      <button class="chip" data-min="5">M ≥ 5.0</button>
+      <button class="chip" data-min="6">M ≥ 6.0</button>
+    </div>
+    <button class="btn-refrescar" id="btnRefrescar">↻ Actualizar</button>
+  </div>
+  <p class="actualizado" id="actualizado"></p>
+
+  <main id="contenido" class="lista" aria-live="polite"></main>
+
+  <footer class="pie">
+    Datos: <a href="https://www.sismologia.cl" target="_blank" rel="noopener">Centro Sismológico Nacional · U. de Chile</a>
+    vía <a href="https://api.xor.cl" target="_blank" rel="noopener">api.xor.cl</a> ·
+    Desarrollado por <a href="https://marcelopizarro.neocities.org/">Marcelo Pizarro</a> ·
+    <a href="https://github.com/Marce-98/APP_terremotoCL" target="_blank" rel="noopener">Código en GitHub ↗</a>
+  </footer>
+
+</div>
+
+<!-- Modal de detalle -->
+<div class="modal-fondo" id="modalFondo" role="dialog" aria-modal="true" aria-label="Detalle del sismo">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const API_URL = 'https://api.xor.cl/sismo/recent';
+  const MESES = ['enero','febrero','marzo','abril','mayo','junio',
+                 'julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+  let sismos = [];
+  let magnitudMinima = 0;
+
+  const $ = (id) => document.getElementById(id);
+  const contenido = $('contenido');
+
+  /* ---------- utilidades ---------- */
+
+  function claseMagnitud(valor) {
+    if (valor < 4) return 'mag--leve';
+    if (valor < 5) return 'mag--moderado';
+    if (valor < 6) return 'mag--fuerte';
+    return 'mag--severo';
+  }
+
+  function categoriaMagnitud(valor) {
+    if (valor < 4) return 'Leve';
+    if (valor < 5) return 'Moderado';
+    if (valor < 6) return 'Fuerte';
+    return 'Muy fuerte';
+  }
+
+  // "2026-07-18 14:13:38" -> "18 de julio 2026 · 14:13 hrs" (hora local de Chile)
+  function fechaLegible(fechaApi) {
+    const m = fechaApi.match(/(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/);
+    if (!m) return fechaApi;
+    return `${parseInt(m[3])} de ${MESES[parseInt(m[2]) - 1]} ${m[1]} · ${m[4]}:${m[5]} hrs`;
+  }
+
+  // Tiempo relativo a partir de la fecha UTC del evento.
+  function haceCuanto(utc) {
+    const fecha = new Date(utc.replace(' ', 'T') + 'Z');
+    const minutos = Math.floor((Date.now() - fecha.getTime()) / 60000);
+    if (isNaN(minutos)) return '';
+    if (minutos < 1) return 'ahora';
+    if (minutos < 60) return `hace ${minutos} min`;
+    const horas = Math.floor(minutos / 60);
+    if (horas < 24) return `hace ${horas} h`;
+    return `hace ${Math.floor(horas / 24)} d`;
+  }
+
+  // La API entrega el mapa en una ruta http antigua (map_img/) que responde 403;
+  // la imagen real está en el mismo directorio del informe, vía https.
+  function urlMapa(s) {
+    return s.map_url.replace('http://', 'https://').replace('map_img/', '');
+  }
+  function urlInforme(s) {
+    return s.url.replace('http://', 'https://');
+  }
+
+  function escaparHtml(texto) {
+    const div = document.createElement('div');
+    div.textContent = texto;
+    return div.innerHTML;
+  }
+
+  /* ---------- carga de datos ---------- */
+
+  async function cargar() {
+    mostrarCargando();
+    try {
+      const resp = await fetch(API_URL, { headers: { 'Accept': 'application/json' } });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const json = await resp.json();
+      if (json.status_code !== 0) throw new Error(json.status_description);
+      sismos = json.events || [];
+      $('actualizado').textContent =
+        'Actualizado: ' + new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+      renderizar();
+    } catch (e) {
+      mostrarError();
+    }
+  }
+
+  function mostrarCargando() {
+    $('stats').hidden = true;
+    contenido.innerHTML = '<div class="skeleton"></div>'.repeat(6);
+  }
+
+  function mostrarError() {
+    contenido.innerHTML = `
+      <div class="estado">
+        <h3>No se pudieron cargar los sismos</h3>
+        <p>Revisa tu conexión a internet e intenta nuevamente.</p>
+        <button class="btn-reintentar" id="btnReintentar">Reintentar</button>
+      </div>`;
+    $('btnReintentar').addEventListener('click', cargar);
+  }
+
+  /* ---------- render ---------- */
+
+  function renderizar() {
+    const filtrados = sismos.filter(s => s.magnitude.value >= magnitudMinima);
+
+    // Estadísticas sobre la lista completa
+    if (sismos.length) {
+      const mayor = sismos.reduce((a, b) => a.magnitude.value >= b.magnitude.value ? a : b);
+      $('statTotal').textContent = filtrados.length;
+      $('statMayor').textContent = 'M ' + mayor.magnitude.value.toFixed(1);
+      $('statReciente').textContent = haceCuanto(sismos[0].utc_date);
+      $('stats').hidden = false;
+    }
+
+    if (!filtrados.length) {
+      contenido.innerHTML = '<div class="estado"><p>No hay sismos que superen este filtro.</p></div>';
+      return;
+    }
+
+    contenido.innerHTML = filtrados.map((s, i) => `
+      <button class="sismo" data-idx="${sismos.indexOf(s)}">
+        <span class="mag ${claseMagnitud(s.magnitude.value)}">${s.magnitude.value.toFixed(1)}</span>
+        <span class="sismo-info">
+          <span class="ref">${escaparHtml(s.geo_reference)}</span><br>
+          <span class="meta">${fechaLegible(s.local_date)} · Profundidad: ${Math.round(s.depth)} km</span>
+        </span>
+      </button>`).join('');
+
+    contenido.querySelectorAll('.sismo').forEach(btn =>
+      btn.addEventListener('click', () => abrirDetalle(sismos[parseInt(btn.dataset.idx)]))
+    );
+  }
+
+  /* ---------- modal ---------- */
+
+  function abrirDetalle(s) {
+    const modal = $('modal');
+    modal.innerHTML = `
+      <div class="modal-cabecera">
+        <span class="mag ${claseMagnitud(s.magnitude.value)}">${s.magnitude.value.toFixed(1)}</span>
+        <div>
+          <div class="categoria">${categoriaMagnitud(s.magnitude.value)}</div>
+          <div class="unidad">Magnitud ${escaparHtml(s.magnitude.measure_unit)}</div>
+        </div>
+        <button class="modal-cerrar" id="btnCerrar" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="ref-grande">${escaparHtml(s.geo_reference)}</p>
+      <div class="datos">
+        <div><span>Fecha local:</span> ${fechaLegible(s.local_date)}</div>
+        <div><span>Profundidad:</span> ${Math.round(s.depth)} km</div>
+        <div><span>Coordenadas:</span> Lat ${s.latitude.toFixed(3)} · Lon ${s.longitude.toFixed(3)}</div>
+      </div>
+      <div class="mapa" id="cajaMapa">
+        <img src="${urlMapa(s)}" alt="Mapa oficial con la ubicación del sismo" loading="lazy"
+             onerror="document.getElementById('cajaMapa').style.display='none'">
+      </div>
+      <a class="btn-informe" href="${urlInforme(s)}" target="_blank" rel="noopener">
+        Ver informe oficial (sismologia.cl) ↗
+      </a>`;
+
+    $('modalFondo').classList.add('abierto');
+    document.body.style.overflow = 'hidden';
+    $('btnCerrar').addEventListener('click', cerrarDetalle);
+  }
+
+  function cerrarDetalle() {
+    $('modalFondo').classList.remove('abierto');
+    document.body.style.overflow = '';
+  }
+
+  $('modalFondo').addEventListener('click', (e) => {
+    if (e.target === $('modalFondo')) cerrarDetalle();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') cerrarDetalle();
+  });
+
+  /* ---------- filtros y refresco ---------- */
+
+  $('chips').querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      $('chips').querySelector('.activo').classList.remove('activo');
+      chip.classList.add('activo');
+      magnitudMinima = parseFloat(chip.dataset.min);
+      renderizar();
+    });
+  });
+
+  $('btnRefrescar').addEventListener('click', cargar);
+
+  cargar();
+})();
+</script>
+
+</body>
+</html>
